@@ -68,3 +68,7 @@ MIT — see the [LICENSE](LICENSE) file.
 ## About brewpage.app
 
 [brewpage.app](https://brewpage.app) hosts HTML pages, Markdown, text and files and returns a shareable link. Free, no account, no API key.
+
+---
+
+Also by the author: [Yasna](https://yasna.bot) — a personal AI assistant for work and family in Telegram and MAX.
