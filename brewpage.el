@@ -5,7 +5,7 @@
 ;; Author: Maksim Kochetkov <apmatypa88@gmail.com>
 ;; Assisted-by: Claude Code:claude-fable-5-1
 ;; Maintainer: Maksim Kochetkov <apmatypa88@gmail.com>
-;; Version: 0.2.0
+;; Version: 0.3.0
 ;; URL: https://github.com/kochetkov-ma/brewpage-emacs
 ;; Package-Requires: ((emacs "27.1"))
 ;; Keywords: tools, convenience
@@ -38,6 +38,8 @@
 ;; Usage:
 ;;   M-x brewpage-publish-region    - Publish selected region
 ;;   M-x brewpage-publish-buffer    - Publish entire buffer
+;;   M-x brewpage-copy-manage-link  - Copy the last page's private
+;;                                    management link (edit or delete it)
 ;;
 ;; Pages are unlisted by default: only people with the link can open them.
 ;; To list pages in the public BrewPage gallery, where anyone and search
@@ -73,6 +75,9 @@ Otherwise a page is unlisted: only people with its link can open it."
   "If non-nil, copy the published URL to the `kill-ring'."
   :type 'boolean
   :group 'brewpage)
+
+(defvar brewpage--manage-link nil
+  "Key to the last published page: memory only, never shown.")
 
 ;;;###autoload
 (defun brewpage-publish-region (start end)
@@ -112,14 +117,18 @@ the minibuffer."
     (let ((link (cdr (assq 'link response-data))))
       (if link
           (progn
+            (setq brewpage--manage-link (cdr (assq 'manageUrl response-data)))
             (when brewpage-copy-to-clipboard
               (kill-new link))
             ;; JSON false decodes to the non-nil `:json-false'.
-            (message "Published (%s): %s"
+            (message "Published (%s): %s%s"
                      (if (eq (cdr (assq 'listed response-data)) t)
                          "public, listed in the gallery"
                        "unlisted link")
-                     link))
+                     link
+                     (if brewpage--manage-link
+                         " (edit or delete: M-x brewpage-copy-manage-link)"
+                       "")))
         (message "Failed to parse response: %s" response-data)))))
 
 ;;;###autoload
@@ -127,6 +136,15 @@ the minibuffer."
   "Publish the entire buffer to brewpage.app."
   (interactive)
   (brewpage-publish-region (point-min) (point-max)))
+
+(defun brewpage-copy-manage-link ()
+  "Copy the private management link of the last published page."
+  (interactive)
+  (if brewpage--manage-link
+      (progn
+        (kill-new brewpage--manage-link)
+        (message "Copied the management link.  Keep it private."))
+    (message "No management link for the last published page")))
 
 (provide 'brewpage)
 ;;; brewpage.el ends here

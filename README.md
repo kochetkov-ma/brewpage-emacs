@@ -35,10 +35,11 @@ Clone this repository and add to your `load-path`:
 
 - `M-x brewpage-publish-buffer` — Publish the entire buffer
 - `M-x brewpage-publish-region` — Publish the selected region
+- `M-x brewpage-copy-manage-link` — Copy the management link of the last published page: open it in a browser to edit or delete the page. Keep it private, anyone who has it can do the same. The package holds it in memory only, so copy it before you quit Emacs or publish another page.
 
 After publishing, the generated URL is automatically copied to your kill-ring and displayed in the minibuffer.
 
-Both commands are autoloaded, so no explicit `(require 'brewpage)` is needed when installing through `package.el`.
+The publish commands are autoloaded, so no explicit `(require 'brewpage)` is needed when installing through `package.el`.
 
 Buffer content is sent as UTF-8, so non-ASCII text (Cyrillic, CJK, emoji, typographic dashes) round-trips unchanged.
 

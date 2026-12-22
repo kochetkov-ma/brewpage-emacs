@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0 (2026-12-22)
+
+- New command `brewpage-copy-manage-link`: copies the private management link of the last published page, so you can edit or delete it. The link is held in memory only and never shown.
+
 ## 0.2.0 (2026-12-22)
 
 - Published pages are unlisted by default, only people with the link can open them, and the package now says so. To list pages in the public BrewPage gallery, set the new option `brewpage-public` to `t`.
