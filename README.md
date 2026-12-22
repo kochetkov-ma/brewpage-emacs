@@ -42,19 +42,24 @@ Both commands are autoloaded, so no explicit `(require 'brewpage)` is needed whe
 
 Buffer content is sent as UTF-8, so non-ASCII text (Cyrillic, CJK, emoji, typographic dashes) round-trips unchanged.
 
+### Who can see a page
+
+Pages are unlisted by default: only people with the link can open them. To list your pages in the public BrewPage gallery, where anyone and search engines can find them, set `brewpage-public` to `t`. The message after each publish says which one you got.
+
 ### Configuration
 
 ```elisp
 (use-package brewpage
   :custom
-  (brewpage-api-endpoint "https://brewpage.app/api/html")
-  (brewpage-namespace "public")
-  (brewpage-copy-to-clipboard t))
+  (brewpage-copy-to-clipboard t)
+  (brewpage-public nil))
 ```
 
 - `brewpage-api-endpoint` — The API endpoint (default: `https://brewpage.app/api/html`)
-- `brewpage-namespace` — Default namespace for publishing (default: `public`)
+- `brewpage-public` — List published pages in the public gallery (default: `nil`, unlisted)
 - `brewpage-copy-to-clipboard` — Copy URL to kill-ring after publishing (default: `t`)
+
+`brewpage-namespace` from older versions has no effect; remove it from your configuration.
 
 ## Requirements
 

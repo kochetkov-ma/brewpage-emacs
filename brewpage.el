@@ -5,7 +5,7 @@
 ;; Author: Maksim Kochetkov <apmatypa88@gmail.com>
 ;; Assisted-by: Claude Code:claude-fable-5-1
 ;; Maintainer: Maksim Kochetkov <apmatypa88@gmail.com>
-;; Version: 0.1.2
+;; Version: 0.2.0
 ;; URL: https://github.com/kochetkov-ma/brewpage-emacs
 ;; Package-Requires: ((emacs "27.1"))
 ;; Keywords: tools, convenience
@@ -39,9 +39,10 @@
 ;;   M-x brewpage-publish-region    - Publish selected region
 ;;   M-x brewpage-publish-buffer    - Publish entire buffer
 ;;
-;; Configuration:
-;;   (setq brewpage-api-endpoint "https://brewpage.app/api/html")
-;;   (setq brewpage-namespace "public")  ; can be customized per publish
+;; Pages are unlisted by default: only people with the link can open them.
+;; To list pages in the public BrewPage gallery, where anyone and search
+;; engines can find them:
+;;   (setq brewpage-public t)
 
 ;;; Code:
 
@@ -58,10 +59,15 @@
   :type 'string
   :group 'brewpage)
 
-(defcustom brewpage-namespace "public"
-  "The default namespace to publish to."
-  :type 'string
+(defcustom brewpage-public nil
+  "If non-nil, list published pages in the public BrewPage gallery.
+Otherwise a page is unlisted: only people with its link can open it."
+  :type 'boolean
   :group 'brewpage)
+
+(defvar brewpage-namespace nil
+  "Has no effect: BrewPage never read it.")
+(make-obsolete-variable 'brewpage-namespace 'brewpage-public "0.2.0")
 
 (defcustom brewpage-copy-to-clipboard t
   "If non-nil, copy the published URL to the `kill-ring'."
@@ -78,18 +84,20 @@ the minibuffer."
          ;; `url-request-data' must be unibyte: url.el refuses to send a
          ;; multibyte request body.
          (json-payload (encode-coding-string
-                        (json-encode `(("content" . ,content)
-                                       ("ns" . ,brewpage-namespace)))
+                        (json-encode `(("content" . ,content)))
                         'utf-8))
+         ;; The API reads the namespace only from the query.
+         (endpoint (concat brewpage-api-endpoint
+                           (and brewpage-public "?ns=public")))
          (url-request-method "POST")
          (url-request-extra-headers
           '(("Content-Type" . "application/json; charset=utf-8")))
          (url-request-data json-payload)
          (buffer (progn (message "Publishing to brewpage.app...")
-                        (url-retrieve-synchronously brewpage-api-endpoint t t)))
+                        (url-retrieve-synchronously endpoint t t)))
          response-data)
     (unless buffer
-      (error "No response from %s" brewpage-api-endpoint))
+      (error "No response from %s" endpoint))
     (unwind-protect
         (with-current-buffer buffer
           (goto-char (point-min))
@@ -106,7 +114,12 @@ the minibuffer."
           (progn
             (when brewpage-copy-to-clipboard
               (kill-new link))
-            (message "Published to: %s" link))
+            ;; JSON false decodes to the non-nil `:json-false'.
+            (message "Published (%s): %s"
+                     (if (eq (cdr (assq 'listed response-data)) t)
+                         "public, listed in the gallery"
+                       "unlisted link")
+                     link))
         (message "Failed to parse response: %s" response-data)))))
 
 ;;;###autoload
